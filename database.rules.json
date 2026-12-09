@@ -1,0 +1,33 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "studio_g_access": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'google.com'",
+        ".write": false
+      }
+    },
+    "studio_g": {
+      "sg_alunas": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && root.child('studio_g_access').child(auth.uid).val() === true",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && root.child('studio_g_access').child(auth.uid).val() === true"
+      },
+      "sg_pags": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && root.child('studio_g_access').child(auth.uid).val() === true",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && root.child('studio_g_access').child(auth.uid).val() === true"
+      },
+      "sg_gastos": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && root.child('studio_g_access').child(auth.uid).val() === true",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && root.child('studio_g_access').child(auth.uid).val() === true"
+      },
+      "sg_presencas": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && root.child('studio_g_access').child(auth.uid).val() === true",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && root.child('studio_g_access').child(auth.uid).val() === true",
+        "$presence": {
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    }
+  }
+}
