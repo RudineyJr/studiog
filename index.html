@@ -10,6 +10,7 @@
 
 <link rel="manifest" href="manifest.json">
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -21,7 +22,17 @@
 
 </head>
 <body>
-<div id="app">
+<section id="auth-screen" class="auth-screen">
+  <div class="auth-card">
+    <h1>Studio G</h1>
+    <p id="auth-message" role="status">Preparando acesso seguro…</p>
+    <p id="auth-account" class="auth-account"></p>
+    <button id="google-login" class="btn-red" onclick="loginWithGoogle()">Entrar com Google</button>
+    <button id="auth-retry" class="btn-red" onclick="openAuthorizedSession(REMOTE_STORAGE.auth.currentUser)" hidden>Tentar novamente</button>
+    <button id="auth-signout" class="btn-cancel" onclick="logout()" hidden>Usar outra conta</button>
+  </div>
+</section>
+<div id="app" hidden>
   <!-- TOPBAR -->
   <div class="topbar">
     <div class="logo-wrap">
@@ -39,6 +50,7 @@
   </div>
 
   <!-- CONTENT -->
+  <p id="sync-status" role="status" style="text-align:center;font-size:12px;"></p>
   <div class="content">
 
     <!-- HOME -->
@@ -341,5 +353,7 @@
 
 
  <script src="app.js"></script>
+ <script src="auth.js"></script>
 </body>
 </html>
+

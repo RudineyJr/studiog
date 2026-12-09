@@ -32,17 +32,24 @@ function initRemoteStorage(){
 
 
 async function remoteSave(k,v){
-  if(!REMOTE_STORAGE.enabled || !REMOTE_STORAGE.db) return;
-  try{
-    await REMOTE_STORAGE.db.ref(`${REMOTE_STORAGE.rootPath}/${k}`).set(v);
-  }catch(e){
-    console.warn('Remote save failed:', e);
-  }
+  if(!sessionReady || !firebase.auth().currentUser) throw new Error('Entre na conta autorizada.');
+  await REMOTE_STORAGE.db.ref(`${REMOTE_STORAGE.rootPath}/${k}`).set(v);
 }
 
 function saveLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
-function save(k,v){saveLocal(k,v); if(REMOTE_STORAGE.enabled) remoteSave(k,v);}
+function save(k,v){
+  if(!sessionReady) return;
+  pendingSaves++;
+  document.getElementById('sync-status').textContent = 'Salvando…';
+  remoteSave(k,v).then(()=>{
+    document.getElementById('sync-status').textContent = 'Salvo no Firebase';
+  }).catch(e=>{
+    sessionReady = false;
+    showAuth('Não foi possível confirmar a gravação. Verifique a conexão e carregue novamente antes de editar.');
+    console.warn('Remote save failed:', e.code || e.message);
+  }).finally(()=>{ pendingSaves--; });
+}
 
 async function remoteLoad(k,d){
   if(!REMOTE_STORAGE.enabled || !REMOTE_STORAGE.db) return {exists:false,value:d};
@@ -63,22 +70,14 @@ async function remoteLoad(k,d){
     }
     return {exists:true,value};
   }catch(e){
-    console.warn('Remote load failed:', e);
-    return {exists:false,value:d};
+    throw e;
   }
 }
 
 async function loadRemoteState(){
   // Se o banco não inicializou, tenta inicializar agora
   if(!REMOTE_STORAGE.db) initRemoteStorage();
-  if(!REMOTE_STORAGE.enabled || !REMOTE_STORAGE.db){
-    console.warn('[Firebase] db não disponível — usando localStorage');
-    alunas    = load('sg_alunas', []);
-    pagamentos = load('sg_pags', []);
-    gastos    = load('sg_gastos', []);
-    presencas = load('sg_presencas', {});
-    return;
-  }
+  if(!REMOTE_STORAGE.db) throw new Error('Firebase indisponível.');
   console.log('[Firebase] Carregando dados...');
   const [alunasData, pagamentosData, gastosData, presencasData] = await Promise.all([
     remoteLoad('sg_alunas', []),
@@ -87,17 +86,10 @@ async function loadRemoteState(){
     remoteLoad('sg_presencas', {})
   ]);
 
-  if(alunasData.exists){ alunas = alunasData.value; saveLocal('sg_alunas', alunas); console.log('[Firebase] alunas:', alunas.length); }
-  else { alunas = load('sg_alunas', []); console.warn('[Firebase] sg_alunas não encontrado no banco'); }
-
-  if(pagamentosData.exists){ pagamentos = pagamentosData.value; saveLocal('sg_pags', pagamentos); console.log('[Firebase] pagamentos:', pagamentos.length); }
-  else { pagamentos = load('sg_pags', []); console.warn('[Firebase] sg_pags não encontrado no banco'); }
-
-  if(gastosData.exists){ gastos = gastosData.value; saveLocal('sg_gastos', gastos); console.log('[Firebase] gastos:', gastos.length); }
-  else { gastos = load('sg_gastos', []); console.warn('[Firebase] sg_gastos não encontrado no banco'); }
-
-  if(presencasData.exists){ presencas = presencasData.value; saveLocal('sg_presencas', presencas); }
-  else { presencas = load('sg_presencas', {}); }
+  alunas = alunasData.value;
+  pagamentos = pagamentosData.value;
+  gastos = gastosData.value;
+  presencas = presencasData.value;
   console.log('[Firebase] Dados carregados com sucesso');
 }
 
@@ -338,7 +330,7 @@ function renderAulaCard(lista, hora, aoVivo) {
 }
 
 // Relógio atualiza a cada minuto
-setInterval(renderHome, 60000);
+setInterval(()=>{ if(sessionReady) renderHome(); }, 60000);
 
 function renderAnivHome(){
   const mn=hoje.getMonth()+1;
@@ -605,9 +597,8 @@ function renderAniv(){
 // Aguarda DOM + SDKs do Firebase carregarem antes de inicializar
 window.addEventListener('DOMContentLoaded', () => {
   initNav();
-  renderHome();
   initRemoteStorage();
-  loadRemoteState().then(()=>renderHome()).catch(()=>renderHome());
+  initAuthentication();
 });
 
 if ("serviceWorker" in navigator) {
@@ -649,3 +640,4 @@ function applyUpdate() {
     window._pendingWorker.postMessage("skipWaiting");
   }
 }
+
