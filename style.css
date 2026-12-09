@@ -253,3 +253,10 @@ html, body { height: 100%; overflow: hidden; font-family: -apple-system, BlinkMa
 .pill-tabs::-webkit-scrollbar { display: none; }
 .pill { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1.5px solid var(--gray2); background: var(--white); color: var(--text2); cursor: pointer; white-space: nowrap; letter-spacing: 0.02em; }
 .pill.active { background: var(--red); color: var(--white); border-color: var(--red); }
+
+[hidden] { display: none !important; }
+.auth-screen { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+.auth-card { width: 100%; max-width: 380px; text-align: center; }
+.auth-card h1 { margin-bottom: 16px; }
+.auth-card p { margin-bottom: 20px; }
+.auth-account { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
